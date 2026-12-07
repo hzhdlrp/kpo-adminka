@@ -96,3 +96,27 @@ footer span:first-child::before{content:"✦";color:#5485a6;margin-inline-end:.6
 .winter-snow span:nth-child(6){--x:74%;--y:-3px;--size:15px}
 .winter-snow span:nth-child(7){--x:85%;--y:28px;--size:18px}
 .winter-snow span:nth-child(8){--x:97%;--y:-14px;--size:19px}
+
+/* Preview concept: a dark observatory with a bright schedule. */
+:root, :root[data-theme="dark"] {
+  --paper:#11152b; --ink:#f4f3ff; --muted:#b8c2e0; --line:#42486b;
+  --green:#38468e; --accent:#acd9ff; color-scheme:dark;
+}
+body {background:radial-gradient(ellipse at 75% 4%,#302560 0,transparent 42%),var(--paper)}
+.topbar {border-color:#505781}
+.intro {margin:24px 0 34px;padding:32px clamp(18px,4vw,48px);border:1px solid #6761ac;border-radius:26px;background:linear-gradient(115deg,#273065,#492b69);box-shadow:0 12px 40px #090a2066}
+.intro h1 {font-size:clamp(35px,6vw,78px);line-height:1.02}
+.intro-note {background:#171a3c;color:#f4f3ff;transform:rotate(-2deg)}
+.timezone {color:#b8c2e0;border-color:#4f5884}
+.winter-trim,.note-icicles {display:none}
+.tabs {background:#1b2143;padding-inline:16px;border-radius:13px;border:1px solid var(--line);gap:20px}
+.tab.active {border-color:#a9d8ff}
+.calendar,.empty,select,input {background-color:#1d2548;color:var(--ink);border-color:var(--line)}
+.day.selected {background:#3d4b96}
+.day.today .day-number {border-color:#acd9ff}
+.slot,.slot[class*="assistant-card-"],[data-theme="dark"] .slot[class*="assistant-card-"] {background-color:color-mix(in srgb,var(--assistant-wash,#7493d1) 23%,#1d2445);border-radius:16px}
+.slot.occupied {border-color:#b693df}
+.slot .muted,.slot .detail a {color:#c1d9ff}
+.slot .detail,.slot .avatar,.slot .group-tag.universal {background:#172040;color:var(--ink)}
+.button.dark {background:#b4dfff;color:#152446;border-color:#b4dfff}
+@media(max-width:650px){.intro {margin-top:16px;padding:22px 18px}.tabs{gap:15px}}
