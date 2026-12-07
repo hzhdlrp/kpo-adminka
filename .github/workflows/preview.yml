@@ -44,7 +44,27 @@ jobs:
           if [[ -z "$url" ]]; then cat "$RUNNER_TEMP/tunnel.log"; exit 1; fi
           DEMO_ORIGIN="$url" python3 demo.py --port 8097 &
           demo_pid=$!
-          curl -fsS --retry 12 --retry-delay 2 --retry-all-errors --max-time 8 "$url/api/health"
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 --max-time 3 \
+            http://127.0.0.1:8097/api/health
+          ready=false
+          deadline=$((SECONDS + 180))
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$demo_pid" "$tunnel_pid"; then break; fi
+            if curl -fsS --connect-timeout 4 --max-time 8 "$url/api/health" \
+              >"$RUNNER_TEMP/preview-health.json" 2>"$RUNNER_TEMP/preview-health.err" &&
+              python3 -c 'import json,sys; assert json.load(sys.stdin)["ok"] is True' \
+                <"$RUNNER_TEMP/preview-health.json"; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$ready" != true ]]; then
+            echo "::error::Preview app started locally, but its public Cloudflare tunnel did not become reachable."
+            cat "$RUNNER_TEMP/preview-health.err" 2>/dev/null || true
+            tail -n 40 "$RUNNER_TEMP/tunnel.log"
+            exit 1
+          fi
           printf '\nPreview: %s\n' "$url"
           printf '### Interactive preview\n\n[Open the test site](%s)\n\nSynthetic data. Available for 30 minutes or until this job is cancelled.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
           for i in {1..60}; do
