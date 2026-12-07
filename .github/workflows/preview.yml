@@ -1,5 +1,6 @@
 name: Interactive preview
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       ref:
@@ -8,6 +9,9 @@ on:
         default: main
 permissions:
   contents: read
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -15,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - name: Start preview and publish temporary URL

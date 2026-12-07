@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   tests:
-    if: github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.actor == 'hzhdlrp' && github.triggering_actor == 'hzhdlrp' && github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
       - name: Check out the default branch
@@ -25,7 +25,7 @@ jobs:
       - run: node --check static/app.js
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.actor == 'hzhdlrp' && github.triggering_actor == 'hzhdlrp' && github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     needs: tests
     runs-on: ubuntu-latest
     environment: production
