@@ -67,9 +67,14 @@ jobs:
           fi
           curl -fsS --max-time 10 "$url/" -o "$RUNNER_TEMP/preview-index.html"
           grep -F 'id="demo-panel"' "$RUNNER_TEMP/preview-index.html" >/dev/null
-          curl -fsS --max-time 10 -H "Origin: $url" -H 'Content-Type: application/json' \
-            --data '{"role":"teacher"}' "$url/api/demo/login" |
-            python3 -c 'import json,sys; assert json.load(sys.stdin)["ok"] is True'
+          cookies="$RUNNER_TEMP/preview-cookies"
+          for role in admin student teacher; do
+            curl -fsS --max-time 10 -b "$cookies" -c "$cookies" \
+              -H "Origin: $url" -H 'Content-Type: application/json' \
+              --data "{\"role\":\"$role\"}" "$url/api/demo/login" >/dev/null
+            curl -fsS --max-time 10 -b "$cookies" "$url/api/me" |
+              python3 -c 'import json,sys; assert json.load(sys.stdin)["user"]["role"] == sys.argv[1]' "$role"
+          done
           printf '\nPreview: %s\n' "$url"
           printf '### Interactive preview\n\n[Open the test site](%s)\n\nSynthetic data. Available for 30 minutes or until this job is cancelled.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
           for i in {1..60}; do
