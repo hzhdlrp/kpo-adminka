@@ -1,0 +1,16 @@
+[Unit]
+Description=Back up defense scheduler database
+After=defense-booking.service
+
+[Service]
+Type=oneshot
+User=defense-booking
+Group=defense-booking
+ExecStart=/usr/bin/python3 /opt/defense-booking/backup.py
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/defense-booking
+PrivateTmp=true
+MemoryMax=64M

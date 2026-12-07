@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh KPO DuckDNS every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+RandomizedDelaySec=30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

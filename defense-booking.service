@@ -1,0 +1,43 @@
+[Unit]
+Description=KPO defense booking
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=defense-booking
+Group=defense-booking
+WorkingDirectory=/opt/defense-booking
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=DATA_DIR=/var/lib/defense-booking
+Environment=CONFIG_FILE=/etc/defense-booking.json
+ExecStart=/usr/bin/python3 /opt/defense-booking/app.py
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=25
+StateDirectory=defense-booking
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=160M
+CPUQuota=35%
+TasksMax=40
+LimitNOFILE=1024
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30
+LogRateLimitBurst=100
+
+[Install]
+WantedBy=multi-user.target

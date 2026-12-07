@@ -1,0 +1,14 @@
+[Unit]
+Description=Update DuckDNS IP for KPO defense scheduler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/defense-booking/duckdns-update.py
+TimeoutStartSec=40
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=64M
