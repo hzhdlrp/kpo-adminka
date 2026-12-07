@@ -38,12 +38,12 @@ class DemoHandler(app.Handler):
             html = html.replace('</head>', '<link rel="stylesheet" href="/demo.css"></head>')
             html = html.replace('</main>', '''<aside id="demo-panel">
 <strong>Демо-вход</strong><div class="demo-actions">
-<button data-role="student">Студент</button><button data-role="teacher">Ассистент</button><button data-role="admin">Администратор</button></div>
+<button data-demo-role="student">Студент</button><button data-demo-role="teacher">Ассистент</button><button data-demo-role="admin">Администратор</button></div>
 <small>Изолированные тестовые данные · без Telegram</small></aside>
 <script src="/demo.js" defer></script></main>''')
             return self.send(200, html.encode(), mime='text/html; charset=utf-8')
         if not post and self.path.split('?', 1)[0] == '/demo.js':
-            script = '''document.querySelectorAll('#demo-panel [data-role]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/demo/login',{method:'POST',headers:{'Content-Type':'application/json','Origin':location.origin},body:JSON.stringify({role:button.dataset.role})});if(!r.ok)throw new Error('Не удалось войти');location.reload()}catch(e){alert(e.message);button.disabled=false}});'''
+            script = '''document.querySelectorAll('#demo-panel [data-demo-role]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/demo/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:button.dataset.demoRole})});if(!r.ok)throw new Error('Не удалось войти');location.reload()}catch(e){alert(e.message);button.disabled=false}});'''
             return self.send(200, script.encode(), mime='text/javascript; charset=utf-8')
         if not post and self.path.split('?', 1)[0] == '/demo.css':
             css = b'''#demo-panel{position:fixed;right:16px;bottom:16px;z-index:5;background:#fff;border:1px solid #d8d6d0;border-radius:12px;padding:12px;box-shadow:0 4px 24px #0002;font:14px system-ui}#demo-panel .demo-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#demo-panel button{cursor:pointer;border:1px solid #d8d6d0;border-radius:7px;background:#f5f4f0;padding:7px 9px}#demo-panel button:hover{background:#e8e5de}#demo-panel small{display:block;margin-top:6px;color:#666}@media(max-width:600px){#demo-panel{left:10px;right:10px;bottom:10px}#demo-panel .demo-actions{justify-content:space-between}}'''
