@@ -73,13 +73,24 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 
 health_check() {
-  local attempt
+  local attempt response error
   for attempt in {1..20}; do
-    if systemctl is-active --quiet "$SERVICE" && python3 -c 'import json,urllib.request; r=urllib.request.urlopen("http://127.0.0.1:8097/api/health", timeout=2); assert r.status == 200 and json.load(r).get("ok") is True'; then
-      return 0
+    if systemctl is-active --quiet "$SERVICE"; then
+      if response=$(curl -fsS --max-time 2 http://127.0.0.1:8097/api/health 2>&1); then
+        if python3 -c 'import json,sys; sys.exit(json.load(sys.stdin).get("ok") is not True)' <<< "$response" 2>/dev/null; then
+          return 0
+        fi
+        error='unexpected response from /api/health'
+      else
+        error="$response"
+      fi
+    else
+      error='systemd service is not active'
     fi
     sleep 2
   done
+  printf 'Health check failed: %s\n' "$error" >&2
+  journalctl -u "$SERVICE" -n 15 --no-pager >&2 || true
   return 1
 }
 
